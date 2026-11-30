@@ -72,11 +72,11 @@ In a message dialog, <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Enter</kbd> confirms.
 - Git 2.30 or newer on your PATH (the one VS Code uses)
 - VS Code's built-in Git extension must be enabled
 
-## Try it locally
+## Install
 
-Nothing is published yet. Two ways to run it in your own VS Code:
+Download `gitwright-0.1.0.vsix` from the [latest release](https://github.com/JonasTebben/gitwright/releases/latest), then in VS Code run **Extensions: Install from VSIX…** and pick the file (or `code --install-extension gitwright-0.1.0.vsix`).
 
-**Run from source (recommended while developing)**
+## Run from source
 
 ```sh
 git clone https://github.com/JonasTebben/gitwright.git
@@ -87,7 +87,7 @@ code .
 
 Press <kbd>F5</kbd>. A second VS Code window (the Extension Development Host) opens with Gitwright loaded. Open any Git repository in it and click **Git Log** in the bottom panel, or run **Gitwright: Show Git Log** from the Command Palette. After changing code, run `npm run compile` and reload that window (<kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>R</kbd>).
 
-**Install into your everyday VS Code**
+**Build and install your own build**
 
 ```sh
 npm install

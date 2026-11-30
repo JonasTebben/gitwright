@@ -1,0 +1,33 @@
+name: Bug report
+description: Something doesn't work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Select two commits in the log
+        2. Right-click → Squash Commits…
+        3. …
+  - type: textarea
+    id: output
+    attributes:
+      label: Git output
+      description: Open **View → Output** and pick **Gitwright** in the dropdown. Paste the relevant lines (remove anything private).
+      render: text
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Gitwright, VS Code, Git and your operating system
+      placeholder: Gitwright 0.1.0, VS Code 1.106, Git 2.50, macOS 26
+    validations:
+      required: true

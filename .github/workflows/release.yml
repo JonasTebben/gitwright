@@ -24,11 +24,19 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
-      - run: npx vsce package --no-dependencies -o gitwright.vsix
-      - run: gh release create "$GITHUB_REF_NAME" gitwright.vsix --title "$GITHUB_REF_NAME" --notes "See CHANGELOG.md for what changed."
+      # Named like the README's install step: gitwright-0.1.0.vsix for tag v0.1.0.
+      - run: echo "VSIX=gitwright-${GITHUB_REF_NAME#v}.vsix" >> "$GITHUB_ENV"
+      - run: npx vsce package --no-dependencies -o "$VSIX"
+      # A release created by hand for this tag gets the built file instead of failing the run.
+      - run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "$VSIX" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "$VSIX" --title "Gitwright ${GITHUB_REF_NAME#v}" --notes "See CHANGELOG.md for what changed."
+          fi
         env:
           GH_TOKEN: ${{ github.token }}
       - if: env.VSCE_PAT != ''
-        run: npx vsce publish --no-dependencies --packagePath gitwright.vsix
+        run: npx vsce publish --no-dependencies --packagePath "$VSIX"
       - if: env.OVSX_PAT != ''
-        run: npx --yes ovsx publish gitwright.vsix -p "$OVSX_PAT"
+        run: npx --yes ovsx publish "$VSIX" -p "$OVSX_PAT"

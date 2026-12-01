@@ -120,7 +120,7 @@ button.tog[aria-pressed=true] { background: var(--vscode-inputOption-activeBackg
 .c0 { --c: var(--g0); } .c1 { --c: var(--g1); } .c2 { --c: var(--g2); } .c3 { --c: var(--g3); }
 .c4 { --c: var(--g4); } .c5 { --c: var(--g5); } .c6 { --c: var(--g6); } .c7 { --c: var(--g7); }
 
-.refs { display: flex; gap: 4px; flex: 0 1 auto; min-width: 0; max-width: 50%; margin-left: auto; padding-left: 6px; }
+.refs { display: flex; gap: 4px; flex: none; min-width: 0; max-width: 50%; margin-left: auto; padding-left: 6px; }
 .ref { --x: var(--g1); display: inline-block; flex: 0 1 auto; min-width: 28px; font-size: 11px; line-height: 16px; padding: 0 7px; border-radius: 9px;
   max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--x);
   border: 1px solid color-mix(in srgb, var(--x) 55%, transparent); background: color-mix(in srgb, var(--x) 13%, transparent); }

@@ -86,7 +86,7 @@ In a message dialog, <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Enter</kbd> confirms.
 
 ## Install
 
-Download `gitwright-0.1.0.vsix` from the [latest release](https://github.com/JonasTebben/gitwright/releases/latest), then in VS Code run **Extensions: Install from VSIX…** and pick the file (or `code --install-extension gitwright-0.1.0.vsix`).
+Download `gitwright-0.1.1.vsix` from the [latest release](https://github.com/JonasTebben/gitwright/releases/latest), then in VS Code run **Extensions: Install from VSIX…** and pick the file (or `code --install-extension gitwright-0.1.1.vsix`).
 
 ## Run from source
 
@@ -106,7 +106,7 @@ npm install
 npm run install-local
 ```
 
-This builds `gitwright-0.1.0.vsix` and installs it. Reload VS Code afterwards. To remove it again:
+This builds `gitwright-0.1.1.vsix` and installs it. Reload VS Code afterwards. To remove it again:
 
 ```sh
 code --uninstall-extension JonasTebben.gitwright

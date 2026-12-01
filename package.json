@@ -2,7 +2,7 @@
   "name": "gitwright",
   "displayName": "Gitwright",
   "description": "Git log with a commit graph and history editing by mouse: drag a commit onto another to squash or fix it up, reword, reorder and drop commits, with one-click undo.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "JonasTebben",
   "author": "Jonas Tebben",
   "license": "MIT",

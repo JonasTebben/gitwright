@@ -4,6 +4,14 @@ All notable changes to Gitwright are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [0.1.1]
+
+- Resize the Author, Date and Hash columns by dragging their header edge; double-click resets a column.
+- Works at any width: below 900px the details move under the commit list, and docked in the side bar the branches pane hides and the filters share rows. Column headers no longer overlap.
+- Branch and tag labels keep their full size; long commit messages are shortened instead.
+- Clearer names for the toolbar and view buttons (for example *Fetch All Remotes*, *Push Current Branch*, *Switch Branch…*), and better screen reader support for the commit list.
+- README with screenshots.
+
 ## [0.1.0]
 
 First version.

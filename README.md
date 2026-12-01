@@ -120,6 +120,7 @@ If the `code` command isn't found, run **Shell Command: Install 'code' command i
 npm run compile   # build the extension and the webviews into out/
 npm test          # build, then run the tests (they create throwaway Git repositories)
 npm run package   # build a .vsix
+npm run publish-marketplace   # test, then publish the version in package.json (needs `npx vsce login JonasTebben` once)
 ```
 
 `src/git.ts` contains everything that talks to Git and has no VS Code dependency, so it is tested directly against real repositories. `src/commands.ts` holds every command, `src/log.ts` hosts the log webview, and `webview/` contains the UI code that runs inside the webviews. There are no runtime dependencies.

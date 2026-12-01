@@ -12,7 +12,8 @@ interface Details { h: string; p: string[]; an: string; ae: string; at: number; 
 interface Fixed { paths: string[]; follow?: boolean; lines?: [number, number] }
 interface RepoState { kind: string; conflicts: number; step?: string; edit?: boolean }
 interface Opts { firstParent: boolean; noMerges: boolean; topo: boolean; mine: boolean; branch: boolean }
-interface Layout { refs: number; side: number; files: number; showRefs: boolean; showSide: boolean; opts: Opts }
+type Col = 'author' | 'date' | 'hash';
+interface Layout { refs: number; side: number; files: number; showRefs: boolean; showSide: boolean; opts: Opts; cols: Record<Col, number> }
 type Zone = 'above' | 'below' | 'onto';
 
 const vscode = acquireVsCodeApi();
@@ -43,12 +44,12 @@ const ICON = {
 document.body.className = 'log';
 document.body.innerHTML = `
 <div id="toolbar" role="toolbar" aria-label="Log filters">
-  <button id="toggleRefs" class="icon" title="Show or hide branches" aria-pressed="true">${ICON.branches}</button>
+  <button id="toggleRefs" class="icon" title="Hide the branches pane" aria-label="Branches pane" aria-pressed="true">${ICON.branches}</button>
   <select id="repo" title="Repository" aria-label="Repository" hidden></select>
   <div class="field grow" title="Filter by commit message or hash">
     <input id="text" type="search" placeholder="Filter by message or hash" aria-label="Filter by message or hash" spellcheck="false">
-    <button id="regex" class="tog" title="Use regular expression" aria-pressed="false">.*</button>
-    <button id="case" class="tog" title="Match case" aria-pressed="false">Aa</button>
+    <button id="regex" class="tog" title="Use regular expression" aria-label="Use regular expression" aria-pressed="false">.*</button>
+    <button id="case" class="tog" title="Match case" aria-label="Match case" aria-pressed="false">Aa</button>
   </div>
   <input id="branch" list="branchList" placeholder="Branch: all" aria-label="Branch or revision range" spellcheck="false" title="Branch, tag, or range like main..feature">
   <datalist id="branchList"></datalist>
@@ -60,8 +61,8 @@ document.body.innerHTML = `
   </select>
   <input id="paths" placeholder="Paths" aria-label="Paths, comma separated" spellcheck="false" title="Only commits touching these paths (comma separated)">
   <span id="fixedChip" class="chip" hidden></span>
-  <button id="clear" class="icon" title="Clear all filters" hidden>${ICON.clear}</button>
-  <details id="opts"><summary class="icon" title="View options" aria-label="View options">${ICON.opts}</summary>
+  <button id="clear" class="icon" title="Clear all filters" aria-label="Clear all filters" hidden>${ICON.clear}</button>
+  <details id="opts"><summary class="icon" title="View options: first parent only, hide merges, order, highlighting" aria-label="View options">${ICON.opts}</summary>
     <div class="menu" role="group" aria-label="View options">
       <label><input type="checkbox" data-opt="firstParent"> First parent only</label>
       <label><input type="checkbox" data-opt="noMerges"> Hide merge commits</label>
@@ -71,7 +72,7 @@ document.body.innerHTML = `
       <label><input type="checkbox" data-opt="branch"> Highlight current branch</label>
     </div>
   </details>
-  <button id="toggleSide" class="icon" title="Show or hide details" aria-pressed="true">${ICON.side}</button>
+  <button id="toggleSide" class="icon" title="Hide the details pane" aria-label="Details pane" aria-pressed="true">${ICON.side}</button>
 </div>
 <div id="banner" role="status" hidden></div>
 <div id="main">
@@ -81,7 +82,7 @@ document.body.innerHTML = `
   </nav>
   <div class="vsplit" data-pane="refs" role="separator" aria-orientation="vertical" title="Drag to resize"></div>
   <section id="log">
-    <div class="hdr" aria-hidden="true"><span class="subj">Commit</span><span class="author">Author</span><span class="date">Date</span><span class="hash">Hash</span></div>
+    <div class="hdr" aria-hidden="true" title="Drag a column edge to resize, double-click it to reset"><span class="subj">Commit</span><span class="author">Author<i class="csplit" data-col="author"></i></span><span class="date">Date<i class="csplit" data-col="date"></i></span><span class="hash">Hash<i class="csplit" data-col="hash"></i></span></div>
     <div id="list" role="listbox" aria-multiselectable="true" aria-label="Commits" tabindex="0"><div id="spacer"></div><div id="rows"></div></div>
     <div id="empty" hidden></div>
     <div id="status" aria-live="polite"></div>
@@ -114,7 +115,8 @@ let rewritable: Set<string> | null = null, inBranch = new Set<string>();
 const collapsed = new Set<string>(['tags']);
 let detailsKey = 0, files: Change[] = [], fileCursor = -1;
 let drag: string[] | null = null, drop: { i: number; zone: Zone } | null = null;
-let layout: Layout = { refs: 220, side: 360, files: 45, showRefs: true, showSide: true, opts: { firstParent: false, noMerges: false, topo: false, mine: false, branch: false } };
+let layout: Layout = { refs: 220, side: 360, files: 45, showRefs: true, showSide: true, opts: { firstParent: false, noMerges: false, topo: false, mine: false, branch: false }, cols: { author: 130, date: 128, hash: 68 } };
+const defaultCols = { ...layout.cols };
 
 const list = $('list'), rowsEl = $('rows'), spacer = $('spacer');
 const $text = $<HTMLInputElement>('text'), $branch = $<HTMLInputElement>('branch'), $user = $<HTMLInputElement>('user');
@@ -138,7 +140,7 @@ window.addEventListener('message', ({ data: m }) => {
 
 function onInit(m: any) {
   root = m.root; vid = m.vid; me = m.me; fixed = m.fixed ?? null;
-  if (m.layout) layout = { ...layout, ...m.layout, opts: { ...layout.opts, ...m.layout.opts } };
+  if (m.layout) layout = { ...layout, ...m.layout, opts: { ...layout.opts, ...m.layout.opts }, cols: { ...layout.cols, ...m.layout.cols } };
   const repo = $<HTMLSelectElement>('repo');
   repo.innerHTML = m.repos.map((r: any) => `<option value="${esc(r.root)}"${r.root === root ? ' selected' : ''}>${esc(r.name)}</option>`).join('');
   repo.hidden = m.repos.length < 2;
@@ -308,7 +310,7 @@ function rowHtml(r: Row, i: number) {
     layout.opts.mine && me && r.e === me && 'mine', layout.opts.branch && inBranch.has(r.h) && 'onb',
     drop?.i === i && `drop-${drop.zone}`].filter(Boolean).join(' ');
   const renamed = fixed && r.fp && r.fp !== fixed.paths[0] ? `<span class="dim path" title="Path at this commit">${esc(r.fp)}</span>` : '';
-  return `<div class="${cls}" id="r${i}" role="option" aria-selected="${s}" data-i="${i}" draggable="${canRewrite(r.h)}" ${ctxAttr({ webviewSection: 'gitwrightCommit' })}>`
+  return `<div class="${cls}" id="r${i}" role="option" aria-selected="${s}" aria-posinset="${i + 1}" aria-setsize="${more ? -1 : rows.length}" aria-label="${esc(`${r.s}, ${r.a}, ${fullDate(r.t)}, ${r.h.slice(0, 8)}${r.p.length > 1 ? ', merge commit' : ''}${(byHash.get(r.h) ?? []).map(x => `, ${x.k === 'tag' ? 'tag' : 'branch'} ${x.s}`).join('')}`)}" data-i="${i}" draggable="${canRewrite(r.h)}" ${ctxAttr({ webviewSection: 'gitwrightCommit' })}>`
     + `<span class="subj">${graphOn && r.g ? graphSvg(r.g, r.h === head) : ''}<span class="msg" title="${esc(r.s)}">${esc(r.s)}</span>${renamed}${labels(r.h)}</span>`
     + `<span class="author" title="${esc(`${r.a} <${r.e}>`)}">${esc(r.a)}</span>`
     + `<span class="date" title="${esc(fullDate(r.t))}">${esc(when(r.t))}</span>`
@@ -763,10 +765,13 @@ function applyLayout() {
   s.setProperty('--refs-w', `${layout.refs}px`);
   s.setProperty('--side-w', `${layout.side}px`);
   s.setProperty('--files-h', `${layout.files}%`);
+  for (const c of Object.keys(layout.cols) as Col[]) s.setProperty(`--col-${c}`, `${layout.cols[c]}px`);
   document.body.classList.toggle('no-refs', !layout.showRefs);
   document.body.classList.toggle('no-side', !layout.showSide);
   setPressed($('toggleRefs'), layout.showRefs);
   setPressed($('toggleSide'), layout.showSide);
+  $('toggleRefs').title = `${layout.showRefs ? 'Hide' : 'Show'} the branches pane`;
+  $('toggleSide').title = `${layout.showSide ? 'Hide' : 'Show'} the details pane`;
   $('toggleRefs').hidden = !!fixed;
 }
 let saveTimer = 0;
@@ -791,6 +796,21 @@ document.querySelectorAll<HTMLElement>('.vsplit,.hsplit').forEach(s => s.addEven
   s.addEventListener('pointermove', onMove);
   s.addEventListener('pointerup', () => { s.removeEventListener('pointermove', onMove); s.classList.remove('dragging'); saveLayout(); paint(); }, { once: true });
 }));
+
+// Column handles sit on a column's left edge, so dragging left widens it; the Commit column takes the rest.
+document.querySelectorAll<HTMLElement>('.csplit').forEach(h => {
+  const col = h.dataset.col as Col;
+  h.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    const start = e.clientX, initial = layout.cols[col];
+    h.setPointerCapture(e.pointerId);
+    h.classList.add('dragging');
+    const onMove = (ev: PointerEvent) => { layout.cols[col] = Math.max(40, Math.min(480, initial - (ev.clientX - start))); applyLayout(); };
+    h.addEventListener('pointermove', onMove);
+    h.addEventListener('pointerup', () => { h.removeEventListener('pointermove', onMove); h.classList.remove('dragging'); saveLayout(); }, { once: true });
+  });
+  h.addEventListener('dblclick', () => { layout.cols[col] = defaultCols[col]; applyLayout(); saveLayout(); });
+});
 
 // ---------- dates ----------
 const timeFmt = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' });

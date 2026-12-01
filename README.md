@@ -4,7 +4,11 @@ A fast Git log for VS Code with a commit graph, and history editing you can do w
 
 Gitwright lives in the bottom panel next to the terminal. It uses the Git already installed on your machine, works offline and collects no data.
 
+![The Gitwright log: branches on the left, the commit graph in the middle, changed files and commit details on the right](docs/images/log.png)
+
 ## Highlights
+
+![Dragging the commit "typo" onto "Draw a temperature sparkline"; the status bar explains what the drop will do](docs/images/drag-and-drop.png)
 
 - **Combine commits with drag and drop.** Drop a commit onto another one to fold it in (fixup). Hold <kbd>Alt</kbd> (<kbd>⌥</kbd> on macOS) while dropping to squash and edit the combined message. Drop between two commits to move it there.
 - **Squash or fix up any selection.** Select commits with <kbd>Ctrl</kbd>/<kbd>⌘</kbd>-click or <kbd>Shift</kbd>-click, even ones that aren't next to each other, then right-click → *Squash Commits…*.
@@ -22,11 +26,17 @@ Gitwright lives in the bottom panel next to the terminal. It uses the Git alread
 - Branches pane: local branches grouped by folder, remotes, tags, favorites, and ahead/behind counts. Click a branch to jump to it, double-click to show only that branch, right-click for everything else.
 - Details pane: changed files (click for a diff, double-click to keep it open), the full message with clickable links and hashes, parents, author and committer, and which branches contain the commit.
 - Select several commits to see their combined changes.
+- Resize the Author, Date and Hash columns by dragging their header edge; double-click the edge to reset it.
 - Opens in the panel or as an editor tab (*Open Git Log in Editor*), with several repositories in one workspace.
+- Adapts to the space it gets: the details move below the list when it gets narrow, and you can drag the *Git Log* tab into the side bar.
+
+![The Git Log in the bottom panel, below an editor with blame annotations](docs/images/panel-and-blame.png)
 
 ### Edit history
 
 Right-click a commit (or several) on the current branch:
+
+![The context menu of a commit, with Edit Commit Message, Fixup, Squash, Drop and Interactively Rebase from Here](docs/images/edit-history.png)
 
 | Action | What it does |
 | --- | --- |
@@ -40,6 +50,8 @@ Right-click a commit (or several) on the current branch:
 | Undo Commit | Undoes the latest commit and keeps its changes staged. |
 
 The **rebase editor** shows the newest commit at the top, just like the log. Pick an action per row from the dropdown, the toolbar or a single key (<kbd>P</kbd>ick, <kbd>R</kbd>eword, <kbd>E</kbd>dit, <kbd>S</kbd>quash, <kbd>F</kbd>ixup, <kbd>D</kbd>rop). <kbd>U</kbd> unites the selected commits into one. Reorder by dragging or with <kbd>Alt</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd>. The message pane always shows the message the commit will end up with.
+
+![The rebase editor: three small commits are set to Fixup, one to Reword, and the message pane shows the combined commit's message](docs/images/rebase-editor.png)
 
 If a rebase, merge, cherry-pick or revert stops for conflicts, a banner at the top of the log offers **Resolve Conflicts**, **Continue**, **Skip Commit** and **Abort**. When a rebase stops for an *Edit*, make your changes and click Continue; staged changes are added to the commit for you.
 
